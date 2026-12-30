@@ -16,9 +16,6 @@
 <body>
   <h1>วันนี้ Twinkar จะบอกอะไรกับคุณ</h1>
 
-  <div id="loginBox">
-    <button id="loginBtn">เข้าสู่ระบบด้วย Google</button>
-  </div>
 
   <div id="mainBox" class="hidden">
     <p id="who"></p>
@@ -46,69 +43,13 @@
   // 2) ใส่รูปของคุณตรงนี้
   const images = [
     "https://cdn.imagetourls.com/uploads/tyImg/4CR6lWt4.png",
-    
+    "https://cdn.imagetourls.com/uploads/tyImg/SzJkQno8.png",
+    "https://cdn.imagetourls.com/uploads/tyImg/15RA0eZie.png",
+    "https://cdn.imagetourls.com/uploads/tyImg/bUOkYd4n.png",
+    "https://cdn.imagetourls.com/uploads/tyImg/1gPKXV322.png",
+    "https://cdn.imagetourls.com/uploads/tyImg/1drB9ZNsU.png",
   ];
-
-  const TZ_OFFSET = 7 * 3600000; // เวลาไทย UTC+7 (เปลี่ยนได้ถ้าอยู่โซนอื่น)
-  const DAY = 86400000;
-  const dayOf = ms => Math.floor((ms + TZ_OFFSET) / DAY);
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  const $ = id => document.getElementById(id);
-  let user = null, lastMs = 0, timer = null;
-
-  $("loginBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
-  $("logoutBtn").onclick = () => signOut(auth);
-
-  onAuthStateChanged(auth, async u => {
-    user = u;
-    clearInterval(timer);
-    $("loginBox").classList.toggle("hidden", !!u);
-    $("mainBox").classList.toggle("hidden", !u);
-    if (!u) return;
-    $("who").textContent = "ล็อกอินเป็น " + u.email;
-    const snap = await getDoc(doc(db, "users", u.uid));
-    if (snap.exists()) {
-      const d = snap.data();
-      lastMs = d.lastTime.toMillis();
-      $("pic").src = images[d.imageIndex] || "";
-    } else {
-      lastMs = 0;
-      $("pic").removeAttribute("src");
-    }
-    update();
-    timer = setInterval(update, 1000);
-  });
-
-  $("rollBtn").onclick = async () => {
-    const n = Math.floor(Math.random() * images.length);
-    $("rollBtn").disabled = true;
-    try {
-      // กฎใน Firestore จะเช็คเองว่าข้ามเที่ยงคืนแล้วหรือยัง
-      await setDoc(doc(db, "users", user.uid), { lastTime: serverTimestamp(), imageIndex: n });
-      const snap = await getDoc(doc(db, "users", user.uid));
-      lastMs = snap.data().lastTime.toMillis();
-      $("pic").src = images[n];
-    } catch (e) {
-      alert("ยังสุ่มไม่ได้ หรือเกิดข้อผิดพลาด: " + e.message);
-    }
-    update();
-  };
-
-  function update() {
-    const left = lastMs ? (dayOf(lastMs) + 1) * DAY - TZ_OFFSET - Date.now() : 0;
-    if (left > 0) {
-      $("rollBtn").disabled = true;
-      const h = Math.floor(left / 3600000);
-      const m = Math.floor((left % 3600000) / 60000);
-      const s = Math.floor((left % 60000) / 1000);
-      $("msg").textContent = "รีเซ็ตเที่ยงคืนอีก " + h + " ชม. " + m + " นาที " + s + " วินาที";
-    } else {
-      $("rollBtn").disabled = false;
-      $("msg").textContent = "";
-    }
+  
   }
 </script>
 </body>
